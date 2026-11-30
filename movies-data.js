@@ -2854,5 +2854,28 @@ window.MOVIES_SEED = [
   ],
   "location": "Eastville Cineplex",
   "poster": "movie_poster/the-hunger-games-sunrise-on-the-reaping.jpg"
+ },
+ {
+  "title": "Prasert",
+  "year": 2026,
+  "watched": "2026-11-27",
+  "language": "Thai",
+  "genres": [
+   "Action",
+   "Drama",
+   "Crime",
+   "Gangster"
+  ],
+  "runtime": 150,
+  "studios": "Shinesaeng Ad.venture, Kongkiat Production",
+  "director": "Kongkiat Komesiri",
+  "cast": [
+   "Kanchai Kamnerdploy",
+   "Sukollawat Kanaros",
+   "Popetorn Soonthornyanakij",
+   "Nanthawut Boonrubsub"
+  ],
+  "location": "Major Cineplex Central Bangna",
+  "poster": "movie_poster/prasert.jpg"
  }
 ];
