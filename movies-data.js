@@ -2877,5 +2877,30 @@ window.MOVIES_SEED = [
   ],
   "location": "Major Cineplex Central Bangna",
   "poster": "movie_poster/prasert.jpg"
+ },
+ {
+  "title": "Dune: Part One",
+  "year": 2021,
+  "watched": "2026-12-03",
+  "language": "English",
+  "genres": [
+   "Science Fiction",
+   "Adventure",
+   "Action",
+   "Drama"
+  ],
+  "runtime": 155,
+  "studios": "Legendary Pictures, Villeneuve Films, Warner Bros. Pictures",
+  "director": "Denis Villeneuve",
+  "cast": [
+   "Timothée Chalamet",
+   "Rebecca Ferguson",
+   "Oscar Isaac",
+   "Zendaya",
+   "Josh Brolin",
+   "Jason Momoa"
+  ],
+  "location": "Eastville Cineplex",
+  "poster": "movie_poster/dune-part-one.jpg"
  }
 ];
