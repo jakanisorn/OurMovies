@@ -2902,5 +2902,26 @@ window.MOVIES_SEED = [
   ],
   "location": "Eastville Cineplex",
   "poster": "movie_poster/dune-part-one.jpg"
+ },
+ {
+  "title": "Above the Below",
+  "year": 2026,
+  "watched": "2026-12-07",
+  "language": "English",
+  "genres": [
+   "Science Fiction",
+   "Thriller",
+   "Action"
+  ],
+  "runtime": 86,
+  "studios": "Future Artists Entertainment",
+  "director": "Idris Elba, Martin Owen",
+  "cast": [
+   "Idris Elba",
+   "Caitlin FitzGerald",
+   "Hero Fiennes Tiffin"
+  ],
+  "location": "Eastville Cineplex",
+  "poster": "movie_poster/above-the-below.jpg"
  }
 ];
