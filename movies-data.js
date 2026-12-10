@@ -2923,5 +2923,32 @@ window.MOVIES_SEED = [
   ],
   "location": "Eastville Cineplex",
   "poster": "movie_poster/above-the-below.jpg"
+ },
+ {
+  "title": "Dune: Part Two",
+  "year": 2024,
+  "watched": "2026-12-10",
+  "language": "English",
+  "genres": [
+   "Sci-Fi",
+   "Action",
+   "Adventure",
+   "Drama"
+  ],
+  "runtime": 165,
+  "studios": "Legendary Pictures, Villeneuve Films, Warner Bros. Pictures",
+  "director": "Denis Villeneuve",
+  "cast": [
+   "Timothée Chalamet",
+   "Zendaya",
+   "Rebecca Ferguson",
+   "Javier Bardem",
+   "Austin Butler",
+   "Florence Pugh",
+   "Josh Brolin",
+   "Stellan Skarsgård"
+  ],
+  "location": "Eastville Cineplex",
+  "poster": "movie_poster/dune-part-two.jpg"
  }
 ];
