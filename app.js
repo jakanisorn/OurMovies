@@ -203,12 +203,14 @@
 
   function renderDashboard() {
     const all = state.movies;
-    const thisYear = all.filter((m) => yearOf(m) === THIS_YEAR);
+    // 'All years' shows the current year; picking a year chip shows that year instead
+    const shownYear = state.year === 'all' ? THIS_YEAR : Number(state.year);
+    const thisYear = all.filter((m) => yearOf(m) === shownYear);
 
     countUp($('statTotal'), all.length);
     countUp($('statYear'), thisYear.length);
-    $('yearLabel').textContent = `Watched in ${THIS_YEAR}`;
-    $('monthTitle').textContent = `Movies per month in ${THIS_YEAR}`;
+    $('yearLabel').textContent = `Watched in ${shownYear}`;
+    $('monthTitle').textContent = `Movies per month in ${shownYear}`;
 
     const dates = all.map((m) => m.watched).sort();
     $('statSince').textContent = dates.length ? `Since ${fmtDate(dates[0])}` : 'Add your first movie to get started.';
@@ -218,12 +220,12 @@
     thisYear.forEach((m) => { perMonth[Number(m.watched.slice(5, 7)) - 1]++; });
     const max = Math.max(1, ...perMonth);
     $('months').innerHTML = perMonth.map((n, i) => `
-      <div class="month${i === NOW.getMonth() ? ' now' : ''}" title="${MONTH_NAMES[i]}: ${n}">
+      <div class="month${shownYear === THIS_YEAR && i === NOW.getMonth() ? ' now' : ''}" title="${MONTH_NAMES[i]}: ${n}">
         <span class="month-n" aria-hidden="true">${n || ''}</span>
         <div class="month-bar" style="height:0" data-h="${n ? Math.max(4, Math.round((n / max) * 100)) : 2}%"></div>
         <span class="month-l" aria-hidden="true">${MONTH_NAMES[i].slice(0, 3)}</span>
       </div>`).join('');
-    $('months').setAttribute('aria-label', 'Movies per month in ' + THIS_YEAR + ': ' + perMonth.map((n, i) => `${MONTH_NAMES[i]} ${n}`).join(', '));
+    $('months').setAttribute('aria-label', 'Movies per month in ' + shownYear + ': ' + perMonth.map((n, i) => `${MONTH_NAMES[i]} ${n}`).join(', '));
     requestAnimationFrame(() => requestAnimationFrame(() => {
       document.querySelectorAll('.month-bar').forEach((b) => { b.style.height = b.dataset.h; });
     }));
@@ -264,10 +266,59 @@
     if (state.genre !== 'all' && !genres.has(state.genre)) state.genre = 'all';
     $('genreSel').innerHTML = '<option value="all">All genres</option>' + list.map((g) => `<option${g === state.genre ? ' selected' : ''}>${esc(g)}</option>`).join('');
 
-    const fill = (id, vals) => { $(id).innerHTML = [...new Set(vals.filter(Boolean))].sort().map((v) => `<option value="${esc(v)}">`).join(''); };
-    fill('locList', state.movies.map((m) => m.location));
-    fill('langList', state.movies.map((m) => m.language));
   }
+
+  /* ---------- Where we watched / Language: type or pick from a list ---------- */
+  function setupCombo(box) {
+    const input = box.querySelector('input');
+    const btn = box.querySelector('.combo-btn');
+    const list = box.querySelector('.combo-list');
+    const field = box.dataset.source;
+    let items = [];
+    let active = -1;
+
+    const options = () => [...new Set(state.movies.map((m) => m[field]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    const isOpen = () => !list.hidden;
+    function close() { list.hidden = true; input.setAttribute('aria-expanded', 'false'); active = -1; }
+    function mark(i) {
+      active = i;
+      [...list.children].forEach((li, n) => li.classList.toggle('active', n === i));
+      if (list.children[i]) list.children[i].scrollIntoView({ block: 'nearest' });
+    }
+    // filter = true narrows the list to what has been typed; false shows everything
+    function open(filter) {
+      const q = input.value.trim().toLowerCase();
+      items = options().filter((v) => !filter || !q || v.toLowerCase().includes(q));
+      list.innerHTML = items.map((v) => `<li role="option">${esc(v)}</li>`).join('');
+      if (!items.length) { close(); return; }
+      list.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+      const at = items.findIndex((v) => v.toLowerCase() === q);
+      mark(at);
+    }
+    function pick(i) { if (items[i] == null) return; input.value = items[i]; close(); input.focus(); }
+
+    btn.addEventListener('mousedown', (e) => e.preventDefault());
+    btn.addEventListener('click', () => { if (isOpen()) close(); else { input.focus(); open(false); } });
+    input.addEventListener('focus', () => open(false));
+    input.addEventListener('click', () => { if (!isOpen()) open(false); });
+    input.addEventListener('input', () => open(true));
+    input.addEventListener('blur', () => setTimeout(close, 120));
+    list.addEventListener('mousedown', (e) => e.preventDefault());
+    list.addEventListener('click', (e) => { const li = e.target.closest('li'); if (li) pick([...list.children].indexOf(li)); });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!isOpen()) { open(false); return; }
+        mark((active + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length);
+      } else if (e.key === 'Enter' && isOpen() && active >= 0) {
+        e.preventDefault(); pick(active);
+      } else if (e.key === 'Escape' && isOpen()) {
+        e.preventDefault(); e.stopPropagation(); close();
+      }
+    });
+  }
+  document.querySelectorAll('.combo').forEach(setupCombo);
 
   function visibleMovies() {
     const q = hasWord(state.q).trim();
@@ -402,6 +453,29 @@
     $('posterChange').hidden = !src;
   }
 
+  /* ---------- Genres: tick the 5 genres we watch most ---------- */
+  const sameGenre = (a, b) => a.toLowerCase() === b.toLowerCase();
+  function topGenres() {
+    const count = new Map();
+    state.movies.forEach((m) => (m.genres || []).forEach((g) => count.set(g, (count.get(g) || 0) + 1)));
+    return [...count.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 5).map((e) => e[0]);
+  }
+  function renderGenrePicks() {
+    const chosen = splitList(F.genres.value);
+    $('genrePicks').innerHTML = topGenres().map((g) =>
+      `<label class="genre-pick"><input type="checkbox" value="${esc(g)}"${chosen.some((c) => sameGenre(c, g)) ? ' checked' : ''}><span>${esc(g)}</span></label>`).join('');
+  }
+  $('genrePicks').addEventListener('change', (e) => {
+    const box = e.target;
+    if (!box.matches('input[type="checkbox"]')) return;
+    const rest = splitList(F.genres.value).filter((g) => !sameGenre(g, box.value));
+    F.genres.value = (box.checked ? [...rest, box.value] : rest).join(', ');
+  });
+  F.genres.addEventListener('input', () => {
+    const chosen = splitList(F.genres.value);
+    $('genrePicks').querySelectorAll('input').forEach((b) => { b.checked = chosen.some((c) => sameGenre(c, b.value)); });
+  });
+
   function openForm(movie) {
     state.editingId = movie ? movie.id : null;
     $('dlgTitle').textContent = movie ? 'Edit movie' : 'Add movie';
@@ -415,6 +489,7 @@
     F.language.value = m.language || '';
     F.runtime.value = m.runtime || '';
     F.genres.value = (m.genres || []).join(', ');
+    renderGenrePicks();
     F.director.value = m.director || '';
     F.cast.value = (m.cast || []).join(', ');
     F.studios.value = m.studios || '';
@@ -544,6 +619,7 @@
     if (!b) return;
     state.year = b.dataset.year;
     document.querySelectorAll('#yearChips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
+    renderDashboard();
     renderGrid();
   });
 

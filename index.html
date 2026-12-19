@@ -105,8 +105,11 @@
             </div>
             <div class="field">
               <label for="fLocation">Where we watched</label>
-              <input id="fLocation" list="locList" autocomplete="off">
-              <datalist id="locList"></datalist>
+              <div class="combo" data-source="location">
+                <input id="fLocation" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="locList" autocomplete="off">
+                <button class="combo-btn" type="button" tabindex="-1" aria-label="Show all options"></button>
+                <ul class="combo-list" id="locList" role="listbox" hidden></ul>
+              </div>
             </div>
           </div>
         </fieldset>
@@ -124,13 +127,17 @@
             </div>
             <div class="field">
               <label for="fLanguage">Language</label>
-              <input id="fLanguage" list="langList" autocomplete="off">
-              <datalist id="langList"></datalist>
+              <div class="combo" data-source="language">
+                <input id="fLanguage" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="langList" autocomplete="off">
+                <button class="combo-btn" type="button" tabindex="-1" aria-label="Show all options"></button>
+                <ul class="combo-list" id="langList" role="listbox" hidden></ul>
+              </div>
             </div>
           </div>
           <div class="field">
             <label for="fGenres">Genres <span class="opt">separate with commas</span></label>
             <input id="fGenres" placeholder="Action, Comedy, Romance" autocomplete="off">
+            <div class="genre-picks" id="genrePicks" role="group" aria-label="Most watched genres"></div>
           </div>
           <div class="field">
             <label for="fDirector">Director</label>
