@@ -3007,5 +3007,33 @@ window.MOVIES_SEED = [
   ],
   "location": "Major Cineplex Central Bangna",
   "poster": "movie_poster/avengers-doomsday.jpg"
+ },
+ {
+  "title": "Dune: Part Three",
+  "year": 2026,
+  "watched": "2026-12-19",
+  "language": "English",
+  "genres": [
+   "Science Fiction",
+   "Action",
+   "Adventure"
+  ],
+  "runtime": 150,
+  "studios": "Legendary Pictures, Image Nation Studios, Warner Bros. Pictures",
+  "director": "Denis Villeneuve",
+  "cast": [
+   "Timothée Chalamet",
+   "Zendaya",
+   "Jason Momoa",
+   "Florence Pugh",
+   "Rebecca Ferguson",
+   "Isaach de Bankolé",
+   "Charlotte Rampling",
+   "Anya Taylor-Joy",
+   "Robert Pattinson",
+   "Javier Bardem"
+  ],
+  "location": "Bangkapi Cineplex",
+  "poster": "movie_poster/dune-part-three.jpg"
  }
 ];
